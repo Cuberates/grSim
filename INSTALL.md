@@ -72,12 +72,12 @@ For Mac OS X, you will need to have installed:
 - [Xcode](https://developer.apple.com/xcode/) or Xcode Command Line Tools 8.0 or newer;
 - [Homebrew](http://brew.sh/) package manager.
 
-Than install the dependencies needed:
+On Apple Silicon (ARM64), follow [macOS ARM64](#macos-arm64) below. On Intel Macs, install the dependencies needed:
 
 ```bash
 brew install cmake
 brew install pkg-config
-brew tap robotology/formulae         
+brew tap robotology/formulae
 brew install robotology/formulae/ode
 brew install qt@5
 brew install protobuf@21
@@ -89,6 +89,38 @@ If you run into build issues, you may need to run this first:
 brew update
 brew doctor
 ```
+
+#### macOS ARM64
+
+Requires CMake 3.25 or newer, Homebrew installed in `/opt/homebrew`, and network access during the first build. ODE, VarTypes and Protobuf are downloaded and built as part of the project.
+
+```bash
+brew install cmake qt@5
+```
+
+From the root of the grSim source tree:
+
+```bash
+cmake --preset macos-arm64
+```
+
+```bash
+cmake --build --preset macos-arm64 -j8
+```
+
+Then run the simulator (add `--headless` to run without a window):
+
+```bash
+./bin/grSim
+```
+
+The `macos-arm64` preset in `CMakePresets.json` sets:
+
+- `CMAKE_PREFIX_PATH`, so that grSim and VarTypes find Homebrew's keg-only `qt@5`. Without it, CMake fails with `Could not find a package configuration file provided by "Qt5"`.
+- `CMAKE_POLICY_VERSION_MINIMUM=3.5`, so that CMake 4 accepts the older bundled libraries.
+- `BUILD_ODE=ON`, so that ODE is built in double precision without a third-party Homebrew tap.
+
+If an earlier configure attempt failed in another build directory, it does not affect this one, which uses `build-macos-arm64`.
 
 #### Windows (64 bits)
 
